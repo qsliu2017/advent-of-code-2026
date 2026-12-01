@@ -1,8 +1,12 @@
-use std::collections::{BinaryHeap, HashMap};
+use std::{
+    cmp::Reverse,
+    collections::{BinaryHeap, HashMap},
+};
 
 fn main() {
     let input = include_str!("../../input/day1.txt");
-    let mut heap = input
+    let k = 3;
+    let ans = input
         .lines()
         .map(|l| l.parse::<usize>().unwrap())
         .fold(HashMap::new(), |mut num_count, num| {
@@ -13,10 +17,17 @@ fn main() {
             num_count
         })
         .iter()
-        .map(|(&num, &count)| (count, num))
-        .collect::<BinaryHeap<_>>();
-    let ans = std::iter::from_fn(|| heap.pop())
-        .take(3)
+        .fold(
+            BinaryHeap::with_capacity(k + 1),
+            |mut heap, (&num, &count)| {
+                heap.push((Reverse(count), num));
+                if heap.len() > k {
+                    heap.pop();
+                }
+                heap
+            },
+        )
+        .into_iter()
         .map(|(_, num)| num)
         .product::<usize>();
     println!("{ans}");
